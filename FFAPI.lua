@@ -40,29 +40,6 @@ local module = {
         LastDriveID = 1,
         SwitchedPossession = false
     },
-    Values = {
-        AwayScore = FFValues.AwayScore.Value,
-        AwayInfo = {
-            DRIVE = 1,
-            DRIVE_PLAYS = {},
-            PASS = 0,
-            RUSH = 0,
-            TOP = 0,
-            TURN = 0,
-            TURN_ON_DOWNS = 0,
-            WIN = 50
-        },
-        HomeScore = FFValues.HomeScore.Value,
-        HomeInfo = {
-            DRIVE = 1,
-            DRIVE_PLAYS = {},
-            PASS = 0,
-            RUSH = 0,
-            TOP = 0,
-            TURN = 0,
-            TURN_ON_DOWNS = 0,
-            WIN = 50
-        },
         CurrentDrive = {
             PLAYS = 0,
             TOP = 0,
