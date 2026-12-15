@@ -34,7 +34,8 @@ local getcustomasset = getsynasset or getcustomasset
 -----------------------------------------------------------------------
 -- Static
 -----------------------------------------------------------------------
-
+local FFValues = Services["Storage"]:WaitForChild("GameState")
+local LocalPlayer = Services["Players"].LocalPlayer
 -----------------------------------------------------------------------
 -- Functions
 -----------------------------------------------------------------------
