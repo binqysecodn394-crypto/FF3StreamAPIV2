@@ -325,7 +325,7 @@ Services["Workspace"].DescendantAdded:Connect(function(model)
 
             if (player) then
                 print("[ENVIROMENT] Set " .. player.Name .. "'s Replay Jersey")
-                if (player.Team.Name == FFValues.Home.Value.Name) then
+                if (player.Team and FFValues.Home.Value and player.Team.Name == FFValues.Home.Value.Name) then
                     SetJersey({Character = model},module.Settings["HomeInfo"],"Home")
                 else
                     SetJersey({Character = model},module.Settings["AwayInfo"],"Away")
