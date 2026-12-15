@@ -1575,14 +1575,14 @@ end
 
 local DefaultConfig = {
     GameInfo = {
-        Away = "AWAY_TEAM_HERE",
+        Away = "Ohio Tigers",
         AwayRank = 0,
-        Home = "HOME_TEAM_HERE",
+        Home = "Texas Outlaws",
         HomeRank = 0,
         Primetime = "false",
-        Series = "SERIES_HERE",
-        Season = "SEASON_HERE",
-        League = "LEAGUE_HERE"
+        Series = "I",
+        Season = "33",
+        League = "PFL"
     },
     Settings = {
         AssetsFilePath = "",
