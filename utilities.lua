@@ -1492,40 +1492,77 @@ function module:GetTeam(teamName)
                 }
             },
         }
-    elseif (string.lower(teamName) == "baylor") then
+    
+    elseif (string.lower(teamName) == "pilots") then
         return {
-            City = "Baylor",
-            Name = "Bears",
-            Abbreviation = "BU",
+            City = "PFL",
+            Name = "Pilots",
+            Abbreviation = "PIL",
             Colors = {
                 Normal = {
-                    Main = "#154734",
-                    Light = "#2F9C72"
+                    Main = "#001225",
+                    Light = "#FFFFFF"
                 },
                 Alternate = {
-                    Main = "#FFB81C",
-                    Light = "#FFDE7D"
+                    Main = "#0B2B4D",
+                    Light = "#DCE6F2"
                 },
-                Endzone = "#00835c",
+                Endzone = "#001225",
                 Jersey = {
                     Home = {
-                        NumberInner = "#FFB81C",
-                        NumberStroke = "#000000",
-                        Helmet = "#154734",
-                        Jersey = "#154734",
-                        Stripe = "#FFB81C",
-                        Pants = "#154734"
+                        NumberInner = "#FFFFFF",
+                        NumberStroke = "#001225",
+                        Helmet = "#001225",
+                        Jersey = "#001225",
+                        Stripe = "#FFFFFF",
+                        Pants = "#001225"
                     },
                     Away = {
-                        NumberInner = "#154734",
-                        NumberStroke = "#FFB81C",
-                        Helmet = "#154734",
+                        NumberInner = "#001225",
+                        NumberStroke = "#FFFFFF",
+                        Helmet = "#FFFFFF",
                         Jersey = "#FFFFFF",
-                        Stripe = "#154734",
+                        Stripe = "#001225",
+                        Pants = "#001225"
+                    }
+                }
+            }
+        }
+
+    elseif (string.lower(teamName) == "thunderhawks") then
+        return {
+            City = "PFL",
+            Name = "Thunderhawks",
+            Abbreviation = "TH",
+            Colors = {
+                Normal = {
+                    Main = "#006CFF",
+                    Light = "#C4C9D1"
+                },
+                Alternate = {
+                    Main = "#00040F",
+                    Light = "#FFFFFF"
+                },
+                Endzone = "#00040F",
+                Jersey = {
+                    Home = {
+                        NumberInner = "#FFFFFF",
+                        NumberStroke = "#00040F",
+                        Helmet = "#00040F",
+                        Jersey = "#006CFF",
+                        Stripe = "#FFFFFF",
+                        Pants = "#00040F"
+                    },
+                    Away = {
+                        NumberInner = "#00040F",
+                        NumberStroke = "#006CFF",
+                        Helmet = "#FFFFFF",
+                        Jersey = "#FFFFFF",
+                        Stripe = "#006CFF",
                         Pants = "#FFFFFF"
                     }
                 }
-            },
+            }
         }
     end
     return nil
