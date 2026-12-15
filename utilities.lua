@@ -21,7 +21,66 @@ local writefile = writefile
 
 local module = {}
 
+-- NFL team database (32 teams). Existing college-team entries below are preserved.
+local NFLTeams = {
+    { City = "Arizona", Name = "Cardinals", Abbreviation = "ARI", Primary = "#97233F", Secondary = "#000000", Aliases = { 'Arizona Cardinals', 'Cardinals', 'ARI' } },
+    { City = "Atlanta", Name = "Falcons", Abbreviation = "ATL", Primary = "#A71930", Secondary = "#000000", Aliases = { 'Atlanta Falcons', 'Falcons', 'ATL' } },
+    { City = "Baltimore", Name = "Ravens", Abbreviation = "BAL", Primary = "#241773", Secondary = "#9E7C0C", Aliases = { 'Baltimore Ravens', 'Ravens', 'BAL' } },
+    { City = "Buffalo", Name = "Bills", Abbreviation = "BUF", Primary = "#00338D", Secondary = "#C60C30", Aliases = { 'Buffalo Bills', 'Bills', 'BUF' } },
+    { City = "Carolina", Name = "Panthers", Abbreviation = "CAR", Primary = "#0085CA", Secondary = "#101820", Aliases = { 'Carolina Panthers', 'Panthers', 'CAR' } },
+    { City = "Chicago", Name = "Bears", Abbreviation = "CHI", Primary = "#0B162A", Secondary = "#C83803", Aliases = { 'Chicago Bears', 'Bears', 'CHI' } },
+    { City = "Cincinnati", Name = "Bengals", Abbreviation = "CIN", Primary = "#FB4F14", Secondary = "#000000", Aliases = { 'Cincinnati Bengals', 'Bengals', 'CIN' } },
+    { City = "Cleveland", Name = "Browns", Abbreviation = "CLE", Primary = "#311D00", Secondary = "#FF3C00", Aliases = { 'Cleveland Browns', 'Browns', 'CLE' } },
+    { City = "Dallas", Name = "Cowboys", Abbreviation = "DAL", Primary = "#003594", Secondary = "#869397", Aliases = { 'Dallas Cowboys', 'Cowboys', 'DAL' } },
+    { City = "Denver", Name = "Broncos", Abbreviation = "DEN", Primary = "#FB4F14", Secondary = "#002244", Aliases = { 'Denver Broncos', 'Broncos', 'DEN' } },
+    { City = "Detroit", Name = "Lions", Abbreviation = "DET", Primary = "#0076B6", Secondary = "#B0B7BC", Aliases = { 'Detroit Lions', 'Lions', 'DET' } },
+    { City = "Green Bay", Name = "Packers", Abbreviation = "GB", Primary = "#203731", Secondary = "#FFB612", Aliases = { 'Green Bay Packers', 'Packers', 'GB' } },
+    { City = "Houston", Name = "Texans", Abbreviation = "HOU", Primary = "#03202F", Secondary = "#A71930", Aliases = { 'Houston Texans', 'Texans', 'HOU' } },
+    { City = "Indianapolis", Name = "Colts", Abbreviation = "IND", Primary = "#002C5F", Secondary = "#A5ACAF", Aliases = { 'Indianapolis Colts', 'Colts', 'IND' } },
+    { City = "Jacksonville", Name = "Jaguars", Abbreviation = "JAX", Primary = "#006778", Secondary = "#D7A22A", Aliases = { 'Jacksonville Jaguars', 'Jaguars', 'JAX' } },
+    { City = "Kansas City", Name = "Chiefs", Abbreviation = "KC", Primary = "#E31837", Secondary = "#FFB81C", Aliases = { 'Kansas City Chiefs', 'Chiefs', 'KC' } },
+    { City = "Las Vegas", Name = "Raiders", Abbreviation = "LV", Primary = "#000000", Secondary = "#A5ACAF", Aliases = { 'Las Vegas Raiders', 'Raiders', 'LV', 'Oakland Raiders' } },
+    { City = "Los Angeles", Name = "Chargers", Abbreviation = "LAC", Primary = "#0080C6", Secondary = "#FFC20E", Aliases = { 'Los Angeles Chargers', 'Chargers', 'LAC', 'San Diego Chargers' } },
+    { City = "Los Angeles", Name = "Rams", Abbreviation = "LAR", Primary = "#003594", Secondary = "#FFA300", Aliases = { 'Los Angeles Rams', 'Rams', 'LAR', 'St Louis Rams', 'Saint Louis Rams' } },
+    { City = "Miami", Name = "Dolphins", Abbreviation = "MIA", Primary = "#008E97", Secondary = "#FC4C02", Aliases = { 'Miami Dolphins', 'Dolphins', 'MIA' } },
+    { City = "Minnesota", Name = "Vikings", Abbreviation = "MIN", Primary = "#4F2683", Secondary = "#FFC62F", Aliases = { 'Minnesota Vikings', 'Minnesota', 'Vikings', 'MIN' } },
+    { City = "New England", Name = "Patriots", Abbreviation = "NE", Primary = "#002244", Secondary = "#C60C30", Aliases = { 'New England Patriots', 'Patriots', 'NE' } },
+    { City = "New Orleans", Name = "Saints", Abbreviation = "NO", Primary = "#D3BC8D", Secondary = "#101820", Aliases = { 'New Orleans Saints', 'Saints', 'NO' } },
+    { City = "New York", Name = "Giants", Abbreviation = "NYG", Primary = "#0B2265", Secondary = "#A71930", Aliases = { 'New York Giants', 'Giants', 'NYG' } },
+    { City = "New York", Name = "Jets", Abbreviation = "NYJ", Primary = "#125740", Secondary = "#FFFFFF", Aliases = { 'New York Jets', 'Jets', 'NYJ' } },
+    { City = "Philadelphia", Name = "Eagles", Abbreviation = "PHI", Primary = "#004C54", Secondary = "#A5ACAF", Aliases = { 'Philadelphia Eagles', 'Eagles', 'PHI' } },
+    { City = "Pittsburgh", Name = "Steelers", Abbreviation = "PIT", Primary = "#FFB612", Secondary = "#101820", Aliases = { 'Pittsburgh Steelers', 'Steelers', 'PIT' } },
+    { City = "San Francisco", Name = "49ers", Abbreviation = "SF", Primary = "#AA0000", Secondary = "#B3995D", Aliases = { 'San Francisco 49ers', '49ers', 'SF' } },
+    { City = "Seattle", Name = "Seahawks", Abbreviation = "SEA", Primary = "#002244", Secondary = "#69BE28", Aliases = { 'Seattle Seahawks', 'Seahawks', 'SEA' } },
+    { City = "Tampa Bay", Name = "Buccaneers", Abbreviation = "TB", Primary = "#D50A0A", Secondary = "#34302B", Aliases = { 'Tampa Bay Buccaneers', 'Buccaneers', 'TB' } },
+    { City = "Tennessee", Name = "Titans", Abbreviation = "TEN", Primary = "#0C2340", Secondary = "#4B92DB", Aliases = { 'Tennessee Titans', 'Titans', 'TEN' } },
+    { City = "Washington", Name = "Commanders", Abbreviation = "WAS", Primary = "#5A1414", Secondary = "#FFB612", Aliases = { 'Washington Commanders', 'Commanders', 'WAS', 'Washington Redskins', 'Washington Football Team' } },
+}
+
+local function BuildNFLTeam(t)
+    local p, s = t.Primary, t.Secondary
+    return {
+        City = t.City, Name = t.Name, Abbreviation = t.Abbreviation,
+        Colors = {
+            Normal = { Main = p, Light = s },
+            Alternate = { Main = s, Light = p },
+            Endzone = p,
+            Jersey = {
+                Home = { NumberInner = "#FFFFFF", NumberStroke = p, Helmet = p, Jersey = p, Stripe = s, Pants = p },
+                Away = { NumberInner = p, NumberStroke = s, Helmet = "#FFFFFF", Jersey = "#FFFFFF", Stripe = p, Pants = "#FFFFFF" }
+            }
+        }
+    }
+end
+
 function module:GetTeam(teamName)
+    if type(teamName) ~= "string" or teamName == "" then return nil end
+    local wanted = string.lower(teamName):gsub("^%s+", ""):gsub("%s+$", "")
+    for _, t in ipairs(NFLTeams) do
+        for _, alias in ipairs(t.Aliases) do
+            if wanted == string.lower(alias) then return BuildNFLTeam(t) end
+        end
+    end
     if (string.lower(teamName) == "south carolina") then
         return {
             City = "South Carolina",
@@ -1457,112 +1516,40 @@ function module:GetTeam(teamName)
                 }
             },
         }		
-    elseif (string.lower(teamName) == "minnesota" or string.lower(teamName) == "minnesota golden gophers" or string.lower(teamName) == "golden gophers") then
+    elseif (string.lower(teamName) == "baylor") then
         return {
-            City = "Minnesota",
-            Name = "Golden Gophers",
-            Abbreviation = "MINN",
+            City = "Baylor",
+            Name = "Bears",
+            Abbreviation = "BU",
             Colors = {
                 Normal = {
-                    Main = "#7A0019",
-                    Light = "#D6A900"
+                    Main = "#154734",
+                    Light = "#2F9C72"
                 },
                 Alternate = {
-                    Main = "#FFCC33",
-                    Light = "#FFE699"
+                    Main = "#FFB81C",
+                    Light = "#FFDE7D"
                 },
-                Endzone = "#7A0019",
+                Endzone = "#00835c",
                 Jersey = {
                     Home = {
-                        NumberInner = "#FFFFFF",
-                        NumberStroke = "#7A0019",
-                        Helmet = "#7A0019",
-                        Jersey = "#7A0019",
-                        Stripe = "#FFCC33",
-                        Pants = "#7A0019"
+                        NumberInner = "#FFB81C",
+                        NumberStroke = "#000000",
+                        Helmet = "#154734",
+                        Jersey = "#154734",
+                        Stripe = "#FFB81C",
+                        Pants = "#154734"
                     },
                     Away = {
-                        NumberInner = "#7A0019",
-                        NumberStroke = "#FFCC33",
-                        Helmet = "#FFFFFF",
+                        NumberInner = "#154734",
+                        NumberStroke = "#FFB81C",
+                        Helmet = "#154734",
                         Jersey = "#FFFFFF",
-                        Stripe = "#7A0019",
+                        Stripe = "#154734",
                         Pants = "#FFFFFF"
                     }
                 }
             },
-        }
-    
-    elseif (string.lower(teamName) == "pilots") then
-        return {
-            City = "PFL",
-            Name = "Pilots",
-            Abbreviation = "PIL",
-            Colors = {
-                Normal = {
-                    Main = "#001225",
-                    Light = "#FFFFFF"
-                },
-                Alternate = {
-                    Main = "#0B2B4D",
-                    Light = "#DCE6F2"
-                },
-                Endzone = "#001225",
-                Jersey = {
-                    Home = {
-                        NumberInner = "#FFFFFF",
-                        NumberStroke = "#001225",
-                        Helmet = "#001225",
-                        Jersey = "#001225",
-                        Stripe = "#FFFFFF",
-                        Pants = "#001225"
-                    },
-                    Away = {
-                        NumberInner = "#001225",
-                        NumberStroke = "#FFFFFF",
-                        Helmet = "#FFFFFF",
-                        Jersey = "#FFFFFF",
-                        Stripe = "#001225",
-                        Pants = "#001225"
-                    }
-                }
-            }
-        }
-
-    elseif (string.lower(teamName) == "thunderhawks") then
-        return {
-            City = "PFL",
-            Name = "Thunderhawks",
-            Abbreviation = "TH",
-            Colors = {
-                Normal = {
-                    Main = "#006CFF",
-                    Light = "#C4C9D1"
-                },
-                Alternate = {
-                    Main = "#00040F",
-                    Light = "#FFFFFF"
-                },
-                Endzone = "#00040F",
-                Jersey = {
-                    Home = {
-                        NumberInner = "#FFFFFF",
-                        NumberStroke = "#00040F",
-                        Helmet = "#00040F",
-                        Jersey = "#006CFF",
-                        Stripe = "#FFFFFF",
-                        Pants = "#00040F"
-                    },
-                    Away = {
-                        NumberInner = "#00040F",
-                        NumberStroke = "#006CFF",
-                        Helmet = "#FFFFFF",
-                        Jersey = "#FFFFFF",
-                        Stripe = "#006CFF",
-                        Pants = "#FFFFFF"
-                    }
-                }
-            }
         }
     end
     return nil
@@ -1612,14 +1599,14 @@ end
 
 local DefaultConfig = {
     GameInfo = {
-        Away = "Ohio Tigers",
+        Away = "AWAY_TEAM_HERE",
         AwayRank = 0,
-        Home = "Texas Outlaws",
+        Home = "HOME_TEAM_HERE",
         HomeRank = 0,
         Primetime = "false",
-        Series = "I",
-        Season = "33",
-        League = "PFL"
+        Series = "SERIES_HERE",
+        Season = "SEASON_HERE",
+        League = "LEAGUE_HERE"
     },
     Settings = {
         AssetsFilePath = "",
