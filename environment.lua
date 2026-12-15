@@ -59,53 +59,81 @@ function FindNumbers(children, inner, stroke)
     end
 end
 
+
 function SetJersey(player, teamInfo, pos)
-    pcall(function()
-        if not (player.Character) then
-            return
-        end
+    task.spawn(function()
+        local success, err = pcall(function()
+            local character = player.Character
+            if not character then return end
 
-        task.spawn(function()
-            local uniform = player.Character:WaitForChild("Uniform")
-            wait(0.5)
+            local uniform = character:WaitForChild("Uniform", 10)
+            assert(uniform, "Uniform model not found")
 
-            if not (uniform:FindFirstChild("Helmet")) then
-                return
+            local colors = teamInfo.Colors.Jersey[pos]
+            assert(colors, "Missing uniform colors for " .. pos)
+
+            -- Helmet
+            local helmet = uniform:FindFirstChild("Helmet")
+            if helmet then
+                helmet.Color = Color3.fromHex(colors.Helmet)
+
+                local mesh = helmet:FindFirstChildOfClass("SpecialMesh")
+                if mesh then
+                    mesh.TextureId = ""
+                end
             end
 
-            --Setting Helmet
-            uniform.Helmet.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Helmet"])
-            uniform.Helmet.Mesh.TextureId = ""
-
-            if (uniform.Helmet:FindFirstChild("RightLogo")) then
-                uniform.Helmet.RightLogo.Decal.Texture = getcustomasset(module.Settings["AssetsFolder"] .. teamInfo.City .. " " .. teamInfo.Name  .. "/Logo.png", false)
-                uniform.Helmet.LeftLogo.Decal.Texture = getcustomasset(module.Settings["AssetsFolder"] .. teamInfo.City .. " " .. teamInfo.Name  .. "/Logo.png", false)
+            -- Main uniform
+            local function ColorPart(name, hex)
+                local part = uniform:FindFirstChild(name)
+                if part and part:IsA("BasePart") then
+                    part.Color = Color3.fromHex(hex)
+                end
             end
 
-            --Setting Upper Uniform
-            uniform.ShoulderPads.Front.Team.Text = string.upper(teamInfo["Name"])
-            uniform.ShoulderPads.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Jersey"])
-            uniform.Shirt.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Jersey"])
-            uniform.LeftShortSleeve.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Jersey"])
-            uniform.RightShortSleeve.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Jersey"])
+            ColorPart("ShoulderPads", colors.Jersey)
+            ColorPart("Shirt", colors.Jersey)
+            ColorPart("LeftShortSleeve", colors.Jersey)
+            ColorPart("RightShortSleeve", colors.Jersey)
 
-            --Setting Pants
-            uniform.LeftPants.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Pants"])
-            uniform.RightPants.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Pants"])
+            -- Pants
+            ColorPart("LeftPants", colors.Pants)
+            ColorPart("RightPants", colors.Pants)
 
-            --Setting Stripes
-            SetPartColorIfPresent(uniform, "LeftGlove", teamInfo["Colors"]["Jersey"][pos]["Stripe"])
-            SetPartColorIfPresent(uniform, "LeftShoe", teamInfo["Colors"]["Jersey"][pos]["Stripe"])
-            SetPartColorIfPresent(uniform, "LeftSock", teamInfo["Colors"]["Jersey"][pos]["Stripe"])
-            SetPartColorIfPresent(uniform, "RightGlove", teamInfo["Colors"]["Jersey"][pos]["Stripe"])
-            SetPartColorIfPresent(uniform, "RightShoe", teamInfo["Colors"]["Jersey"][pos]["Stripe"])
-            SetPartColorIfPresent(uniform, "RightSock", teamInfo["Colors"]["Jersey"][pos]["Stripe"])
+            -- Optional accessories
+            for _, name in ipairs({
+                "LeftGlove", "RightGlove",
+                "LeftShoe", "RightShoe",
+                "LeftSock", "RightSock"
+            }) do
+                ColorPart(name, colors.Stripe)
+            end
 
-            --Setting Numbers
-            FindNumbers(uniform:GetChildren(), Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["NumberInner"]), Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["NumberStroke"]))
+            -- Jersey name
+            local pads = uniform:FindFirstChild("ShoulderPads")
+            local front = pads and pads:FindFirstChild("Front")
+            local teamLabel = front and front:FindFirstChild("Team")
+
+            if teamLabel and teamLabel:IsA("TextLabel") then
+                teamLabel.Text = string.upper(teamInfo.Name)
+            end
+
+            -- Player numbers
+            FindNumbers(
+                uniform:GetChildren(),
+                Color3.fromHex(colors.NumberInner),
+                Color3.fromHex(colors.NumberStroke)
+            )
         end)
+
+        if not success then
+            warn("[UNIFORM ERROR] " .. player.Name .. ": " .. tostring(err))
+        else
+            print("[UNIFORM] Applied " .. teamInfo.Name .. " to " .. player.Name)
+        end
     end)
 end
+
 
 function SetTime(time)
     --TODO (night/day)
