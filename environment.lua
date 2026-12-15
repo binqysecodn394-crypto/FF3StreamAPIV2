@@ -31,11 +31,18 @@ local module = {
 -- Script API Declarations
 -----------------------------------------------------------------------
 local getcustomasset = getsynasset or getcustomasset
+
+-- Safely color optional uniform parts; FF3 avatars do not always contain every accessory.
+local function SetPartColorIfPresent(parent, childName, hex)
+    local part = parent and parent:FindFirstChild(childName)
+    if part and part:IsA("BasePart") then
+        part.Color = Color3.fromHex(hex)
+    end
+end
 -----------------------------------------------------------------------
 -- Static
 -----------------------------------------------------------------------
-local FFValues = Services["Storage"]:WaitForChild("GameState")
-local LocalPlayer = Services["Players"].LocalPlayer
+
 -----------------------------------------------------------------------
 -- Functions
 -----------------------------------------------------------------------
@@ -50,92 +57,53 @@ function FindNumbers(children, inner, stroke)
     end
 end
 
-
 function SetJersey(player, teamInfo, pos)
     pcall(function()
-        if not player.Character then
+        if not (player.Character) then
             return
         end
-
-        if not teamInfo or not teamInfo.Colors then
-            warn("[ENVIRONMENT] Missing team colors for " .. tostring(player.Name))
-            return
-        end
-
-        local jerseyInfo = teamInfo.Colors.Jersey
-        if not jerseyInfo or not jerseyInfo[pos] then
-            warn("[ENVIRONMENT] Missing " .. tostring(pos) .. " jersey colors")
-            return
-        end
-
-        local colors = jerseyInfo[pos]
 
         task.spawn(function()
-            local uniform = player.Character:WaitForChild("Uniform", 5)
+            local uniform = player.Character:WaitForChild("Uniform")
+            wait(0.5)
 
-            if not uniform then
+            if not (uniform:FindFirstChild("Helmet")) then
                 return
             end
 
-            task.wait(0.5)
+            --Setting Helmet
+            uniform.Helmet.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Helmet"])
+            uniform.Helmet.Mesh.TextureId = ""
 
-            local function SetPartColor(partName, color)
-                local part = uniform:FindFirstChild(partName, true)
-
-                if part and part:IsA("BasePart") and color then
-                    part.Color = Color3.fromHex(color)
-                end
+            if (uniform.Helmet:FindFirstChild("RightLogo")) then
+                uniform.Helmet.RightLogo.Decal.Texture = getcustomasset(module.Settings["AssetsFolder"] .. teamInfo.City .. " " .. teamInfo.Name  .. "/Logo.png", false)
+                uniform.Helmet.LeftLogo.Decal.Texture = getcustomasset(module.Settings["AssetsFolder"] .. teamInfo.City .. " " .. teamInfo.Name  .. "/Logo.png", false)
             end
 
-            -- Helmet
-            SetPartColor("Helmet", colors.Helmet)
+            --Setting Upper Uniform
+            uniform.ShoulderPads.Front.Team.Text = string.upper(teamInfo["Name"])
+            uniform.ShoulderPads.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Jersey"])
+            uniform.Shirt.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Jersey"])
+            uniform.LeftShortSleeve.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Jersey"])
+            uniform.RightShortSleeve.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Jersey"])
 
-            local helmet = uniform:FindFirstChild("Helmet", true)
-            if helmet then
-                local mesh = helmet:FindFirstChildOfClass("SpecialMesh")
-                if mesh then
-                    mesh.TextureId = ""
-                end
-            end
+            --Setting Pants
+            uniform.LeftPants.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Pants"])
+            uniform.RightPants.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Pants"])
 
-            -- Logos
-            local logo = uniform:FindFirstChild("Logo", true)
-            if logo and logo:IsA("Decal") then
-                logo.Texture = getcustomasset(
-                    module.Settings.AssetsFolder ..
-                    teamInfo.City .. " " .. teamInfo.Name .. "/Logo.png",
-                    false
-                )
-            end
+            --Setting Stripes
+            SetPartColorIfPresent(uniform, "LeftGlove", teamInfo["Colors"]["Jersey"][pos]["Stripe"])
+            SetPartColorIfPresent(uniform, "LeftShoe", teamInfo["Colors"]["Jersey"][pos]["Stripe"])
+            SetPartColorIfPresent(uniform, "LeftSock", teamInfo["Colors"]["Jersey"][pos]["Stripe"])
+            SetPartColorIfPresent(uniform, "RightGlove", teamInfo["Colors"]["Jersey"][pos]["Stripe"])
+            SetPartColorIfPresent(uniform, "RightShoe", teamInfo["Colors"]["Jersey"][pos]["Stripe"])
+            SetPartColorIfPresent(uniform, "RightSock", teamInfo["Colors"]["Jersey"][pos]["Stripe"])
 
-            -- Jersey
-            SetPartColor("ShoulderPads", colors.Jersey)
-            SetPartColor("Shirt", colors.Jersey)
-            SetPartColor("LeftShortSleeve", colors.Jersey)
-            SetPartColor("RightShortSleeve", colors.Jersey)
-
-            -- Pants
-            SetPartColor("LeftPants", colors.Pants)
-            SetPartColor("RightPants", colors.Pants)
-
-            -- Accessories
-            SetPartColor("LeftGlove", colors.Stripe)
-            SetPartColor("RightGlove", colors.Stripe)
-            SetPartColor("LeftShoe", colors.Stripe)
-            SetPartColor("RightShoe", colors.Stripe)
-            SetPartColor("LeftSock", colors.Stripe)
-            SetPartColor("RightSock", colors.Stripe)
-
-            -- Numbers
-            FindNumbers(
-                uniform:GetChildren(),
-                Color3.fromHex(colors.NumberInner),
-                Color3.fromHex(colors.NumberStroke)
-            )
+            --Setting Numbers
+            FindNumbers(uniform:GetChildren(), Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["NumberInner"]), Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["NumberStroke"]))
         end)
     end)
 end
-
 
 function SetTime(time)
     --TODO (night/day)
