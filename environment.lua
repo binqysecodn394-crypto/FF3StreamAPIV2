@@ -224,27 +224,6 @@ end
 -----------------------------------------------------------------------
 -- Listeners
 -----------------------------------------------------------------------
-FFValues.Away.Changed:Connect(function(team)
-    if (team and team:IsA("Team")) then
-        team.PlayerAdded:Connect(function(player)
-            if (module.Settings["AwayInfo"]) then
-                print("[ENVIROMENT] Set " .. player.Name .. "'s Jersey")
-                SetJersey(player,module.Settings["AwayInfo"],"Away")
-            end
-        end)
-    end
-end)
-FFValues.Home.Changed:Connect(function(team)
-    if (team and team:IsA("Team")) then
-        team.PlayerAdded:Connect(function(player)
-            if (module.Settings["HomeInfo"]) then
-                print("[ENVIROMENT] Set " .. player.Name .. "'s Jersey")
-                SetJersey(player,module.Settings["HomeInfo"],"Home")
-            end
-        end)
-    end
-end)
-
 Services["Players"].PlayerAdded:Connect(function(player)
     player.CharacterAdded:Connect(function(character)
         print("[ENVIROMENT] Set " .. player.Name .. "'s Jersey")
