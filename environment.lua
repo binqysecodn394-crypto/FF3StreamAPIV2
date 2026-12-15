@@ -18,6 +18,8 @@ local Services = {
     UserInput = game:GetService("UserInputService")
 }
 
+local FFValues = Services.Storage:WaitForChild("GameState")
+
 local module = {
     Settings = {
         AssetsFolder = "",
