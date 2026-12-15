@@ -50,53 +50,92 @@ function FindNumbers(children, inner, stroke)
     end
 end
 
+
 function SetJersey(player, teamInfo, pos)
     pcall(function()
-        if not (player.Character) then
+        if not player.Character then
             return
         end
 
-        task.spawn(function()
-            local uniform = player.Character:WaitForChild("Uniform")
-            wait(0.5)
+        if not teamInfo or not teamInfo.Colors then
+            warn("[ENVIRONMENT] Missing team colors for " .. tostring(player.Name))
+            return
+        end
 
-            if not (uniform:FindFirstChild("Helmet")) then
+        local jerseyInfo = teamInfo.Colors.Jersey
+        if not jerseyInfo or not jerseyInfo[pos] then
+            warn("[ENVIRONMENT] Missing " .. tostring(pos) .. " jersey colors")
+            return
+        end
+
+        local colors = jerseyInfo[pos]
+
+        task.spawn(function()
+            local uniform = player.Character:WaitForChild("Uniform", 5)
+
+            if not uniform then
                 return
             end
 
-            --Setting Helmet
-            uniform.Helmet.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Helmet"])
-            uniform.Helmet.Mesh.TextureId = ""
+            task.wait(0.5)
 
-            if (uniform.Helmet:FindFirstChild("RightLogo")) then
-                uniform.Helmet.RightLogo.Decal.Texture = getcustomasset(module.Settings["AssetsFolder"] .. teamInfo.City .. " " .. teamInfo.Name  .. "/Logo.png", false)
-                uniform.Helmet.LeftLogo.Decal.Texture = getcustomasset(module.Settings["AssetsFolder"] .. teamInfo.City .. " " .. teamInfo.Name  .. "/Logo.png", false)
+            local function SetPartColor(partName, color)
+                local part = uniform:FindFirstChild(partName, true)
+
+                if part and part:IsA("BasePart") and color then
+                    part.Color = Color3.fromHex(color)
+                end
             end
 
-            --Setting Upper Uniform
-            uniform.ShoulderPads.Front.Team.Text = string.upper(teamInfo["Name"])
-            uniform.ShoulderPads.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Jersey"])
-            uniform.Shirt.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Jersey"])
-            uniform.LeftShortSleeve.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Jersey"])
-            uniform.RightShortSleeve.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Jersey"])
+            -- Helmet
+            SetPartColor("Helmet", colors.Helmet)
 
-            --Setting Pants
-            uniform.LeftPants.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Pants"])
-            uniform.RightPants.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Pants"])
+            local helmet = uniform:FindFirstChild("Helmet", true)
+            if helmet then
+                local mesh = helmet:FindFirstChildOfClass("SpecialMesh")
+                if mesh then
+                    mesh.TextureId = ""
+                end
+            end
 
-            --Setting Stripes
-            uniform.LeftGlove.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Stripe"])
-            uniform.LeftShoe.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Stripe"])
-            uniform.LeftSock.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Stripe"])
-            uniform.RightGlove.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Stripe"])
-            uniform.RightShoe.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Stripe"])
-            uniform.RightSock.Color = Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["Stripe"])
+            -- Logos
+            local logo = uniform:FindFirstChild("Logo", true)
+            if logo and logo:IsA("Decal") then
+                logo.Texture = getcustomasset(
+                    module.Settings.AssetsFolder ..
+                    teamInfo.City .. " " .. teamInfo.Name .. "/Logo.png",
+                    false
+                )
+            end
 
-            --Setting Numbers
-            FindNumbers(uniform:GetChildren(), Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["NumberInner"]), Color3.fromHex(teamInfo["Colors"]["Jersey"][pos]["NumberStroke"]))
+            -- Jersey
+            SetPartColor("ShoulderPads", colors.Jersey)
+            SetPartColor("Shirt", colors.Jersey)
+            SetPartColor("LeftShortSleeve", colors.Jersey)
+            SetPartColor("RightShortSleeve", colors.Jersey)
+
+            -- Pants
+            SetPartColor("LeftPants", colors.Pants)
+            SetPartColor("RightPants", colors.Pants)
+
+            -- Accessories
+            SetPartColor("LeftGlove", colors.Stripe)
+            SetPartColor("RightGlove", colors.Stripe)
+            SetPartColor("LeftShoe", colors.Stripe)
+            SetPartColor("RightShoe", colors.Stripe)
+            SetPartColor("LeftSock", colors.Stripe)
+            SetPartColor("RightSock", colors.Stripe)
+
+            -- Numbers
+            FindNumbers(
+                uniform:GetChildren(),
+                Color3.fromHex(colors.NumberInner),
+                Color3.fromHex(colors.NumberStroke)
+            )
         end)
     end)
 end
+
 
 function SetTime(time)
     --TODO (night/day)
